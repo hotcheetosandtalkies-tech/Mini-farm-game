@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mini Farm Game</title>
+  <style>
+    :root{
+      --bg:#0f172a; --panel:#05203a; --accent:#10b981; --muted:#94a3b8;
+      --card:#06243a; --btn:#f59e0b; --btn2:#06b6d4;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body,#root{height:100%; margin:0}
+    body{
+      background: linear-gradient(180deg,#071126 0%, #04263b 100%);
+      color:#e6eef6; padding:20px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:16px;
+    }
+    .app{
+      width:100%; max-width:980px; background:rgba(255,255,255,0.03);
+      border-radius:12px; padding:18px;
+      display:grid; grid-template-columns: 1fr 320px; gap:18px;
+    }
+    header{grid-column:1/-1; display:flex; align-items:center; justify-content:space-between}
+    h1{margin:0;font-size:20px}
+    .coins{color:var(--accent); font-weight:700}
+    .grid{display:grid; grid-template-columns: repeat(2, 1fr); gap:14px}
+    .plot{background:#0a2338; padding:12px; border-radius:10px; min-height:150px; display:flex; flex-direction:column; align-items:center; justify-content:space-between}
+    .plot .emoji{font-size:48px}
+    .controls{display:flex; gap:8px; margin-top:8px}
+    button{cursor:pointer; border:0; padding:8px 10px; border-radius:8px; font-weight:600}
+    .btn-plant{background:var(--btn); color:#061017}
+    .btn-water{background:var(--btn2); color:#042026}
+    .btn-harvest{background:#ef4444; color:white}
+  </style>
+</head>
+<body>
+  <div id="root" class="app">
+    <header>
+      <h1>🌾 Mini Farm Game</h1>
+      <div class="coins" id="coins">5</div>
+    </header>
+
+    <main style="grid-column:1 / 2">
+      <div class="grid" id="plots"></div>
+      <button id="nextTurn" class="btn-plant" style="margin-top:20px">Next Turn</button>
+    </main>
+
+    <aside>
+      <button id="waterAll" class="btn-water" style="margin-bottom:10px">Water All</button>
+      <button id="reset" style="background:#334155; color:white">Reset</button>
+    </aside>
+  </div>
+
+  <script>
+    let coins = 5;
+    let plots = [
+      { planted:false, stage:0, water:0 },
+      { planted:false, stage:0, water:0 },
+      { planted:false, stage:0, water:0 },
+      { planted:false, stage:0, water:0 }
+    ];
+
+    const coinsEl = document.getElementById('coins');
+    const plotsEl = document.getElementById('plots');
+
+    function emoji(stage){
+      return ['', '🌱','🌿','🌾','🌻'][stage];
+    }
+
+    function render(){
+      coinsEl.textContent = coins;
+      plotsEl.innerHTML = '';
+      plots.forEach((p,i)=>{
+        const div = document.createElement('div');
+        div.className='plot';
+
+        if(!p.planted){
+          const btn = document.createElement('button');
+          btn.className='btn-plant';
+          btn.textContent='Plant (-1)';
+          btn.onclick = ()=>{
+            if(coins >=1){
+              coins -=1;
+              p.planted = true;
+              p.stage=1; p.water=1;
+              render();
+            }
+          };
+          div.appendChild(btn);
+        } else {
+          const e = document.createElement('div');
+          e.className='emoji';
+          e.textContent = emoji(p.stage);
+          div.appendChild(e);
+
+          const water = document.createElement('div');
+          water.textContent = 'Water: '+p.water;
+          water.style.fontSize='12px';
+          div.appendChild(water);
+
+          const controls = document.createElement('div');
+          controls.className='controls';
+
+          const wbtn = document.createElement('button');
+          wbtn.className='btn-water';
+          wbtn.textContent='Water';
+          wbtn.onclick = ()=>{
+            p.water +=1;
+            render();
+          };
+          controls.appendChild(wbtn);
+
+          if(p.stage >=4){
+            const hbtn = document.createElement('button');
+            hbtn.className='btn-harvest';
+            hbtn.textContent='Harvest (+3)';
+            hbtn.onclick=()=>{
+              coins +=3;
+              p.planted=false; p.stage=0; p.water=0;
+              render();
+            };
+            controls.appendChild(hbtn);
+          }
+
+          div.appendChild(controls);
+        }
+
+        plotsEl.appendChild(div);
+      });
+    }
+
+    document.getElementById('nextTurn').onclick = ()=>{
+      plots.forEach(p=>{
+        if(!p.planted) return;
+        if(p.water>0 && p.stage<4){
+          p.stage++;
+          p.water--;
+        }
+      });
+      render();
+    };
+
+    document.getElementById('waterAll').onclick = ()=>{
+      plots.forEach(p=>{ if(p.planted) p.water++; });
+      render();
+    };
+
+    document.getElementById('reset').onclick = ()=>{
+      coins=5;
+      plots = [
+        { planted:false, stage:0, water:0 },
+        { planted:false, stage:0, water:0 },
+        { planted:false, stage:0, water:0 },
+        { planted:false, stage:0, water:0 }
+      ];
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
